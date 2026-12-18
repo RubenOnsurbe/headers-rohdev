@@ -123,9 +123,9 @@
     @apply min-h-[9rem] resize-y font-mono text-sm leading-relaxed;
   }
 
-  /* ---------- Propios de la consulta DNS ---------- */
+  /* ---------- Propios del analizador de cabeceras ---------- */
 
-  /* Etiquetas de estado: PASS / FAIL / SOFTFAIL… Siempre con texto, nunca solo color. */
+  /* Etiquetas de estado: OK / MEJORABLE / FALTA / PELIGRO / INFO. Siempre con texto, nunca solo color. */
   .status-tag {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.08em];
   }
@@ -149,7 +149,7 @@
     @apply border-cyan-400/40 bg-cyan-500/10 text-cyan-300;
   }
 
-  /* Chip técnico (protocolo, TLS, tipo de IP) */
+  /* Chip técnico (puntos, orígenes de la CSP) */
   .chip {
     @apply inline-flex items-center whitespace-nowrap rounded border border-white/15 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-white/80;
   }
@@ -159,7 +159,7 @@
     @apply rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-white/80;
   }
 
-  /* Registro de consultas estilo terminal HUD: una línea por consulta */
+  /* Registro de peticiones estilo terminal HUD: una línea por salto */
   .query-log {
     @apply overflow-hidden rounded-2xl border border-cyan-400/30 bg-black/40;
     box-shadow: 0 0 24px rgba(14, 165, 233, 0.08);
@@ -201,39 +201,50 @@
     @apply text-white/60;
   }
 
-  /* Valores largos (TXT, DKIM): salto de línea en lugar de desplazamiento */
+  /* Valores largos (CSP): salto de línea en lugar de desplazamiento */
   .data-table .cell-wrap {
     @apply min-w-[14rem] max-w-[28rem] whitespace-pre-line [overflow-wrap:anywhere];
   }
 
-  /* Cadena CNAME: nodos enlazados por flechas */
-  .chain {
-    @apply flex flex-wrap items-center gap-2 font-mono text-sm;
+  .data-table .cell-text {
+    @apply min-w-[18rem] max-w-[32rem] whitespace-normal font-sans text-white/80;
   }
-  .chain-node {
-    @apply break-all rounded border border-white/15 px-2 py-1 text-white;
-  }
-  .chain-arrow {
-    @apply text-cyan-400;
+  .data-table .cell-wrap,
+  .data-table .cell-text,
+  .data-table tbody th {
+    @apply align-top;
   }
 
-  /* Barra de consultas SPF: degradado de marca; ámbar o rojo funcional al acercarse o pasarse */
-  .spf-bar {
+  /* Nota: marco HUD con esquinas de mira. A y A+ con el degradado de marca. */
+  .grade-frame {
+    @apply relative flex h-44 w-44 shrink-0 items-center justify-center;
+    background:
+      linear-gradient(#0ea5e9, #0ea5e9) top left / 22px 2px,
+      linear-gradient(#0ea5e9, #0ea5e9) top left / 2px 22px,
+      linear-gradient(#0ea5e9, #0ea5e9) top right / 22px 2px,
+      linear-gradient(#0ea5e9, #0ea5e9) top right / 2px 22px,
+      linear-gradient(#0ea5e9, #0ea5e9) bottom left / 22px 2px,
+      linear-gradient(#0ea5e9, #0ea5e9) bottom left / 2px 22px,
+      linear-gradient(#0ea5e9, #0ea5e9) bottom right / 22px 2px,
+      linear-gradient(#0ea5e9, #0ea5e9) bottom right / 2px 22px;
+    background-repeat: no-repeat;
+  }
+  .grade-letter {
+    @apply px-2 text-8xl font-bold leading-none text-white;
+  }
+  .grade-letter.grade-top {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 55%, #ec4899 100%);
+  }
+  .grade-letter.grade-low {
+    @apply text-amber-400;
+  }
+  .grade-letter.grade-fail {
+    @apply text-red-400;
+  }
+  .score-bar {
     @apply h-full w-0 rounded-full transition-[width] duration-500;
     background: linear-gradient(90deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%);
-  }
-  .spf-bar.is-near {
-    @apply bg-amber-400;
-    background-image: none;
-  }
-  .spf-bar.is-over {
-    @apply bg-red-400;
-    background-image: none;
-  }
-
-  /* Árbol de include del SPF */
-  .spf-tree {
-    @apply mt-2 space-y-2 border-l border-cyan-400/40 pl-4;
   }
 
   .kv {

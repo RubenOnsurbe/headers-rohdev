@@ -1,0 +1,43 @@
+---
+// Preguntas frecuentes, con el mismo marcado que el FAQ de dns, mailheader, ip, wifi y pass.
+const faq = [
+	{
+		question: '¿Guardáis las URLs que analizo?',
+		answer: 'No. Nuestro servidor recibe la dirección, pide las cabeceras de esa web, te las devuelve y se olvida. En los registros solo apuntamos si ha ido bien y cuánto ha tardado, sin la URL ni tu IP. El alojamiento, Vercel, sí registra datos técnicos de cada visita, como tu IP. Con «Pegar cabeceras» no se envía nada.',
+	},
+	{
+		question: '¿Por qué no puedo analizar mi web interna?',
+		answer: 'Porque nuestro servidor está en Internet y no llega a tu red. Además, lo bloqueamos a propósito: si aceptara direcciones privadas, alguien podría usarlo para curiosear en redes ajenas. Ejecuta curl -sI desde tu equipo y pega el resultado en «Pegar cabeceras». El análisis es el mismo y todo se queda en tu navegador.',
+	},
+	{
+		question: '¿Una A+ significa que mi web es segura?',
+		answer: 'No. Significa que sus cabeceras están bien configuradas. Las cabeceras son una capa más: no arreglan una inyección SQL, una contraseña débil ni un plugin sin actualizar. Una web con una A+ puede tener fallos graves, y una con una C puede estar bien programada.',
+	},
+	{
+		question: '¿Cómo aplico la CSP sin romper mi web?',
+		answer: 'Empieza con Content-Security-Policy-Report-Only: el navegador avisa en la consola de lo que bloquearía, pero no bloquea nada. Recorre tu web con las herramientas de desarrollo abiertas (pagos, mapas, vídeos, formularios) y añade los orígenes que uses de verdad. Cuando no salgan avisos inesperados, cambia el nombre de la cabecera a Content-Security-Policy.',
+	},
+	{
+		question: '¿Por qué mi web da una nota distinta en otras herramientas?',
+		answer: 'Porque cada una decide qué comprueba y cuánto vale. Aquí la tabla de puntos es pública: puedes calcular la nota a mano. También cambia si la web responde distinto a cada visitante, si una CDN añade cabeceras o si analizas otra página. Más que la nota, mira qué falta.',
+	},
+	{
+		question: '¿Por qué veo un código 206 o un error 403?',
+		answer: 'El 206 es normal: pedimos solo el primer byte, porque nos bastan las cabeceras. Un 403 o un 503 suele ser un cortafuegos que bloquea las herramientas automáticas, y sus cabeceras pueden no ser las de tu página. En ese caso, copia las cabeceras desde tu navegador y pégalas.',
+	},
+];
+---
+
+<div class="mt-10 divide-y divide-white/10 border-y border-white/10">
+	{
+		faq.map((item) => (
+			<details class="group py-5">
+				<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white hover:text-cyan-400">
+					{item.question}
+					<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+				</summary>
+				<p class="mt-3 max-w-prose text-white/80">{item.answer}</p>
+			</details>
+		))
+	}
+</div>

@@ -1,13 +1,151 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import InputPanel from '../components/InputPanel.astro';
+import QueryLog from '../components/QueryLog.astro';
+import Summary from '../components/Summary.astro';
+import ChecksTable from '../components/ChecksTable.astro';
+import CspBreakdown from '../components/CspBreakdown.astro';
+import AllHeaders from '../components/AllHeaders.astro';
+import ConfigGenerator from '../components/ConfigGenerator.astro';
+import ExportPanel from '../components/ExportPanel.astro';
+import HeaderReference from '../components/HeaderReference.astro';
+import StatusTag from '../components/StatusTag.astro';
+import Faq from '../components/Faq.astro';
+
+const tabs = [
+	{ id: 'resumen', label: 'Resumen', empty: 'Analiza una web para ver su nota.' },
+	{ id: 'comprobaciones', label: 'Comprobaciones', empty: 'Analiza una web para ver cada comprobación.' },
+	{ id: 'csp', label: 'CSP', empty: 'Analiza una web para ver su Content-Security-Policy por partes.' },
+	{ id: 'cabeceras', label: 'Todas las cabeceras', empty: 'Analiza una web para ver todas sus cabeceras.' },
+	{ id: 'configuracion', label: 'Configuración', empty: 'Analiza una web para generar las cabeceras que le faltan.' },
+];
+
+const howItWorks = [
+	{
+		title: 'Qué hace el servidor',
+		text: 'Un navegador no puede leer las cabeceras de otra web. Por eso, en modo URL, nuestra función hace una sola petición a la dirección que indicas, sigue hasta 5 redirecciones y te devuelve las cabeceras y los datos del certificado.',
+	},
+	{
+		title: 'Qué no hace',
+		text: 'No descarga la página, no guarda la dirección y no visita redes internas: solo webs públicas, en los puertos 80 y 443. Oculta los valores de las cookies antes de responder. No busca vulnerabilidades.',
+	},
+	{
+		title: 'Pegar cabeceras',
+		text: 'Para webs internas, de preproducción o si prefieres no enviar nada. Pides las cabeceras desde tu equipo y las pegas. El análisis es el mismo y se hace entero en tu navegador.',
+	},
+];
+
+const sectionClass = 'mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24';
+const eyebrowClass = 'font-mono text-sm uppercase tracking-[0.08em] text-cyan-500';
+const h2Class = 'mt-4 text-3xl font-bold md:text-4xl';
+const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60';
 ---
 
 <Layout
 	title="Analizador de cabeceras de seguridad HTTP · CSP, HSTS y más"
 	description="Analiza las cabeceras de seguridad HTTP de tu web: nota de A+ a F, cada problema explicado y la configuración lista para Vercel, Netlify, Nginx, Apache e IIS."
 >
-	<section id="analizar" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24">
-		<p id="hero-cmd" class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ curl -I example.com</p>
+	<section id="analizar" class={sectionClass}>
+		<p id="hero-cmd" class={`${eyebrowClass} break-all`}>$ curl -I example.com</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">Analizador de cabeceras de seguridad HTTP</h1>
+		<p class="mt-4 max-w-prose text-white/80">
+			Descubre qué protecciones le faltan a tu web: CSP, HSTS, cookies y más. Te damos una nota de A+ a F, te explicamos cada problema y te preparamos la configuración para tu servidor.
+		</p>
+		<p id="shared-hint" class="notice mt-6 max-w-prose" hidden>
+			Has abierto un enlace con una dirección. No se ha analizado nada todavía: pulsa «Analizar» cuando quieras.
+		</p>
+		<div class="mt-10">
+			<InputPanel />
+		</div>
 	</section>
+
+	<section id="resultados" aria-labelledby="results-heading" aria-busy="false" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-16 md:px-6 md:pb-24">
+		<p id="results-signal" class={eyebrowClass} role="status" aria-live="polite">ESPERANDO UN ANÁLISIS</p>
+		<h2 id="results-heading" class={h2Class}>Resultado</h2>
+
+		<div class="mt-8">
+			<QueryLog />
+		</div>
+
+		<div data-tabs-top role="tablist" aria-label="Resultados del análisis" class="mt-8 flex scroll-mt-24 flex-wrap gap-2">
+			{
+				tabs.map((tab, i) => (
+					<button type="button" role="tab" id={`tab-${tab.id}`} data-panel={tab.id} aria-controls={tab.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="segment">
+						{tab.label}
+					</button>
+				))
+			}
+		</div>
+
+		{
+			tabs.map((tab, i) => (
+				<div id={tab.id} role="tabpanel" aria-labelledby={`tab-${tab.id}`} class="mt-8 scroll-mt-24" hidden={i !== 0}>
+					<p data-empty class={emptyClass}>{tab.empty}</p>
+					<div data-results hidden>
+						{tab.id === 'resumen' && <Summary />}
+						{tab.id === 'comprobaciones' && <ChecksTable />}
+						{tab.id === 'csp' && <CspBreakdown />}
+						{tab.id === 'cabeceras' && <AllHeaders />}
+						{tab.id === 'configuracion' && <ConfigGenerator />}
+					</div>
+				</div>
+			))
+		}
+		<div data-results hidden>
+			<ExportPanel />
+		</div>
+	</section>
+
+	<section id="como-funciona" aria-labelledby="how-heading" class={sectionClass}>
+		<p class={eyebrowClass}>$ man curl</p>
+		<h2 id="how-heading" class={h2Class}>Cómo funciona</h2>
+		<ol class="mt-12 grid gap-8 md:grid-cols-3">
+			{
+				howItWorks.map((step, index) => (
+					<li class="rounded-2xl border border-white/10 bg-white/5 p-6">
+						<p class="font-mono text-sm text-cyan-400">{String(index + 1).padStart(2, '0')}</p>
+						<h3 class="mt-3 font-mono text-lg font-medium tracking-[0.06em]">{step.title}</h3>
+						<p class="mt-2 text-white/80">{step.text}</p>
+					</li>
+				))
+			}
+		</ol>
+		<div class="mt-10 rounded-2xl border border-white/10 p-6">
+			<h3 class="text-lg font-bold">Cómo leer los resultados</h3>
+			<ul class="mt-4 grid gap-3 text-sm text-white/80 sm:grid-cols-2">
+				<li class="flex items-start gap-3"><StatusTag label="OK" tone="pass" /><span>Comprobación correcta.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Mejorable" tone="warn" /><span>Está, pero protege menos de lo que podría.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Falta" tone="fail" /><span>No está, o el navegador la ignora.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Peligro" tone="fail" /><span>Expone a tus visitantes. Es lo primero que hay que arreglar, y la nota no pasa de B.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Info" tone="muted" /><span>Dato útil que no resta puntos.</span></li>
+			</ul>
+		</div>
+	</section>
+
+	<section id="referencia" aria-labelledby="reference-heading" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-16 md:px-6 md:pb-24">
+		<p class={eyebrowClass}>$ cat headers.md</p>
+		<h2 id="reference-heading" class={h2Class}>Referencia</h2>
+		<HeaderReference />
+	</section>
+
+	<section id="faq" aria-labelledby="faq-heading" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-24 md:px-6">
+		<p class={eyebrowClass}>$ help --faq</p>
+		<h2 id="faq-heading" class={h2Class}>Preguntas frecuentes</h2>
+		<Faq />
+	</section>
+
+	<!-- Hoja de impresión: solo el informe. -->
+	<pre id="print-report" class="print-only"></pre>
+
+	<p id="copy-live" class="sr-only" aria-live="polite"></p>
 </Layout>
+
+<script>
+	import { initCopyButtons } from '../scripts/dom';
+	import '../scripts/tabs';
+	import '../scripts/render-config';
+	import '../scripts/export';
+	import '../scripts/app';
+
+	initCopyButtons();
+</script>

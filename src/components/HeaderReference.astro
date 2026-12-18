@@ -1,0 +1,71 @@
+---
+// Ficha de cada cabecera y tabla pública de puntos (la misma que usa el cálculo: data/scoring.ts).
+import { HEADER_REFERENCE } from '../data/header-reference';
+import { DANGER_CAP, GRADES, SCORE_TABLE } from '../data/scoring';
+---
+
+<div class="mt-10 divide-y divide-white/10 border-y border-white/10">
+	{
+		HEADER_REFERENCE.map((r) => (
+			<details class="group py-5">
+				<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white hover:text-cyan-400">
+					<h3 class="min-w-0 break-words font-mono text-base">{r.name}</h3>
+					<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+				</summary>
+				<p class="mt-3 max-w-prose text-white/80">{r.purpose}</p>
+				<dl class="kv">
+					<dt>Recomendado</dt>
+					<dd>{r.recommended}</dd>
+					<dt>Navegadores</dt>
+					<dd class="font-sans">{r.support}</dd>
+				</dl>
+				<p class="mt-3">
+					<a href={r.url} target="_blank" rel="noopener noreferrer" class="font-medium text-cyan-400 hover:underline">{r.name} en MDN</a>
+				</p>
+			</details>
+		))
+	}
+</div>
+
+<div id="puntuacion" class="mt-16 scroll-mt-24">
+	<h3 class="text-2xl font-bold">Cómo se calcula la nota</h3>
+	<p class="mt-4 max-w-prose text-white/80">
+		Sumamos los puntos base, hasta 100, y las bonificaciones, y restamos las penalizaciones. Nunca baja de 0. Si hay algo marcado como PELIGRO, la nota no pasa de B ({DANGER_CAP} puntos). Si hay varias CSP, solo restan los problemas que no cubre ninguna.
+	</p>
+	<div class="table-wrap">
+		<table class="data-table">
+			<caption>Notas</caption>
+			<thead><tr><th scope="col">Nota</th><th scope="col">Puntos</th><th scope="col">Qué significa</th></tr></thead>
+			<tbody>
+				{
+					GRADES.map((g, i) => (
+						<tr>
+							<th scope="row">{g.grade}</th>
+							<td>{i === 0 ? `${g.min} o más` : `${g.min}–${GRADES[i - 1].min - 1}`}</td>
+							<td class="cell-text">{g.summary}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+	{
+		SCORE_TABLE.map((t) => (
+			<div class="table-wrap" tabindex="0" role="region" aria-label={t.title}>
+				<table class="data-table">
+					<caption>{t.title}</caption>
+					<thead><tr><th scope="col">Comprobación</th><th scope="col">Condición</th><th scope="col">Puntos</th></tr></thead>
+					<tbody>
+						{t.rows.map((r) => (
+							<tr>
+								<th scope="row">{r.check}</th>
+								<td class="cell-text">{r.condition}</td>
+								<td>{r.points}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		))
+	}
+</div>

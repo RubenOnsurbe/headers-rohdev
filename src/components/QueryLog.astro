@@ -1,0 +1,14 @@
+---
+// Registro de peticiones, estilo terminal HUD: una línea por salto. Copiado de dns-rohdev.
+// «→ GET https://example.com … 301». Lo pinta scripts/query-log.ts con textContent.
+---
+
+<section aria-labelledby="log-title" class="query-log">
+	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+		<h3 id="log-title" class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Registro de peticiones</h3>
+		<p id="log-counter" class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">0 peticiones</p>
+	</div>
+	<ol id="query-log" class="query-log-list" aria-label="Peticiones a la web analizada">
+		<li class="query-line text-white/60">$ esperando un análisis</li>
+	</ol>
+</section>

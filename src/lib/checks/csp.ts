@@ -46,7 +46,7 @@ export const csp: Check = (ctx) => {
 	if (analysis.enforced.length > 1) details.unshift(`Hay ${analysis.enforced.length} políticas y se aplican todas a la vez: un recurso tiene que cumplirlas todas, así que gana la más restrictiva.`);
 	return result({
 		...base,
-		status: counted.length === 0 ? 'ok' : 'improvable',
+		status: counted.length === 0 ? 'ok' : danger ? 'danger' : 'improvable',
 		value: getJoined(ctx, 'Content-Security-Policy'),
 		points,
 		bonus: analysis.strictDynamic ? POINTS.csp.strictDynamic : 0,

@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Uso aceptable · Cabeceras de seguridad"
+	description="Qué puedes analizar con esta herramienta, qué está prohibido, qué peticiones hace nuestro servidor y cómo avisar de un abuso."
+>
+	<article class="mx-auto w-full max-w-[720px] px-4 py-16 md:px-6 md:py-24">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ cat uso-aceptable.txt</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Uso aceptable</h1>
+		<p class="mt-4 text-white/80">Cuando analizas una URL, nuestro servidor visita esa web por ti. Por eso hay unas normas.</p>
+
+		<h2 class="mt-12 text-xl font-bold">Qué puedes hacer</h2>
+		<p class="mt-3 text-white/80">Analizar tus webs y las webs públicas, de una en una. Pedimos lo mismo que pediría cualquier navegador: una página pública.</p>
+
+		<h2 class="mt-10 text-xl font-bold">Qué está prohibido</h2>
+		<ul class="mt-3 list-disc space-y-2 pl-5 text-white/80 marker:text-cyan-400">
+			<li>Usarla para atacar, sobrecargar o molestar a una web.</li>
+			<li>Intentar llegar a redes internas o a servicios que no son públicos.</li>
+			<li>Analizar webs en masa o de forma automática, o usar la API desde otra web o un programa.</li>
+			<li>Esquivar los límites de uso.</li>
+		</ul>
+
+		<h2 class="mt-10 text-xl font-bold">Límites</h2>
+		<p class="mt-3 text-white/80">Hay un máximo de análisis por minuto y por día desde cada IP. Si lo superas, espera un poco. «Pegar cabeceras» no tiene límite, porque funciona en tu navegador.</p>
+
+		<h2 class="mt-10 text-xl font-bold">Si tienes una web y has visto nuestras visitas</h2>
+		<p class="mt-3 text-white/80">Alguien ha pedido analizar tus cabeceras. Nuestras peticiones se identifican así:</p>
+		<pre class="raw-block">User-Agent: rohdev-headers/1.0 (+https://headers.rohdev.es/uso-aceptable)</pre>
+		<p class="mt-3 text-white/80">
+			Cada análisis es una petición <span class="font-mono">GET</span> con <span class="font-mono">Range: bytes=0-0</span>, más una por cada redirección. Cortamos la conexión al recibir las cabeceras, sin descargar la página. Puedes bloquear ese User-Agent cuando quieras.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Avisar de un abuso</h2>
+		<p class="mt-3 text-white/80">
+			Escribe a Ruben Onsurbe por <a href="https://www.linkedin.com/in/rohdev/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline underline-offset-2">LinkedIn</a> o desde <a href="https://rohdev.es" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline underline-offset-2">rohdev.es</a>. Indica el dominio afectado y la fecha y la hora de las peticiones.
+		</p>
+
+		<p class="mt-12 text-sm text-white/60"><a href="/" class="text-cyan-400 hover:underline">Volver al analizador</a></p>
+	</article>
+</Layout>

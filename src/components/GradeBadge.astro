@@ -1,0 +1,28 @@
+---
+// Nota de A+ a F dentro de un marco HUD, con la barra de puntos. La rellena scripts/render-summary.ts.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<section aria-labelledby="grade-title" class={card}>
+	<h3 id="grade-title" class="sr-only">Nota</h3>
+	<div class="flex flex-col items-center gap-8 md:flex-row md:items-center">
+		<div id="grade" role="img" aria-label="Sin nota" class="grade-frame">
+			<span id="grade-letter" class="grade-letter">—</span>
+		</div>
+		<div class="w-full min-w-0 flex-1">
+			<div class="flex flex-wrap items-baseline justify-between gap-2">
+				<p class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Puntuación</p>
+				<p id="score-total" class="font-mono text-lg text-white">—</p>
+			</div>
+			<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+				<div id="score-bar" class="score-bar"></div>
+			</div>
+			<p id="score-summary" class="mt-4 text-lg font-medium text-white"></p>
+			<p id="score-breakdown" class="mt-1 text-sm text-white/60"></p>
+			<ul id="score-counts" class="mt-4 flex flex-wrap gap-x-5 gap-y-2"></ul>
+		</div>
+	</div>
+	<p class="mt-6 border-t border-white/10 pt-4 text-sm text-white/60">
+		La nota mide las cabeceras, no la seguridad completa de la web. <a href="#puntuacion" class="text-cyan-400 underline underline-offset-2">Cómo se calcula</a>
+	</p>
+</section>

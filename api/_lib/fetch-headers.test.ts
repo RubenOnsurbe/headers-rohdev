@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createHandler } from './fetch-headers.js';
-import type { Transport } from './_lib/fetch-safe.js';
-import { createRateLimiter } from './_lib/rate-limit.js';
+import { createHandler } from '../fetch-headers.js';
+import type { Transport } from './fetch-safe.js';
+import { createRateLimiter } from './rate-limit.js';
 
 const ORIGIN = 'https://headers.rohdev.es';
 const transport: Transport = async () => ({ status: 200, httpVersion: '1.1', headers: [['Set-Cookie', 'a=secreto']], location: null, tls: null });
@@ -15,7 +15,7 @@ const request = (body: unknown = { url: 'https://example.com/privada' }, init: R
 	});
 const run = async (req: Request, extra = {}) => {
 	const res = await createHandler({ ...deps, ...extra })(req);
-	const body = await res.json();
+	const body = (await res.json()) as Record<string, any>;
 	return { res, body, code: body.error?.code };
 };
 

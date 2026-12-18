@@ -1,0 +1,18 @@
+---
+// Pestaña Resumen: nota, avisos de la entrada, prioridades y datos de la petición.
+import GradeBadge from './GradeBadge.astro';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class="space-y-6">
+	<div id="input-warnings" class="notice space-y-1" hidden></div>
+	<GradeBadge />
+	<section aria-labelledby="priorities-title" class={card}>
+		<h3 id="priorities-title" class="text-lg font-bold">Por dónde empezar</h3>
+		<div id="priorities" class="mt-4"></div>
+	</section>
+	<section id="connection" aria-labelledby="connection-title" class={card} hidden>
+		<h3 id="connection-title" class="text-lg font-bold">Datos de la petición</h3>
+		<dl id="connection-facts" class="kv sm:grid-cols-[14rem_minmax(0,1fr)]"></dl>
+	</section>
+</div>

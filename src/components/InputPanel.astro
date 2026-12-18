@@ -1,0 +1,129 @@
+---
+// Entrada: «URL pública» (pasa por nuestra función) o «Pegar cabeceras» (todo en el navegador).
+// No se analiza nada mientras se escribe: solo al pulsar «Analizar».
+import { EXAMPLES } from '../data/examples';
+
+const commands = [
+	{ name: 'curl', where: 'Linux y macOS. En Windows, escribe curl.exe', command: 'curl -sI https://example.com' },
+	{
+		name: 'PowerShell',
+		where: 'Muestra los valores enteros, sin recortar',
+		command: '(Invoke-WebRequest https://example.com -UseBasicParsing).Headers.GetEnumerator() | ForEach-Object { $k = $_.Key; $_.Value | ForEach-Object { "${k}: $_" } }',
+	},
+];
+const tabs = [
+	{ id: 'url', label: 'URL pública' },
+	{ id: 'pegar', label: 'Pegar cabeceras' },
+];
+---
+
+<div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div role="tablist" aria-label="De dónde salen las cabeceras" class="flex flex-wrap gap-2">
+			{
+				tabs.map((tab, i) => (
+					<button type="button" role="tab" id={`tab-${tab.id}`} data-panel={tab.id} aria-controls={tab.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="segment">
+						{tab.label}
+					</button>
+				))
+			}
+		</div>
+		<p class="signal">CSP · HSTS · Cookies</p>
+	</div>
+
+	<div id="url" role="tabpanel" aria-labelledby="tab-url" class="mt-6">
+		<form id="url-form" novalidate>
+			<label for="url-input" class="field-label">Dirección de la web</label>
+			<div class="mt-2 flex flex-col gap-3 sm:flex-row">
+				<input
+					id="url-input"
+					type="text"
+					inputmode="url"
+					class="field font-mono"
+					placeholder="https://example.com"
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					maxlength="2048"
+					aria-describedby="url-help url-error"
+				/>
+				<button type="submit" id="url-submit" class="action shrink-0 px-6 py-3 text-base">Analizar</button>
+			</div>
+			<p id="url-help" class="mt-2 text-sm text-white/60">Solo webs públicas. Si falta el esquema, probamos con <span class="font-mono">https://</span>.</p>
+			<p id="url-error" class="error-text" aria-live="assertive"></p>
+			<div id="internal-box" class="notice mt-2" hidden>
+				<p>No podemos analizar esa dirección desde Internet, pero tú sí: pide las cabeceras desde tu equipo y pégalas aquí. Todo se queda en tu navegador.</p>
+				<button type="button" id="go-paste" class="action mt-3">Pegar cabeceras</button>
+			</div>
+			<label class="mt-2 inline-flex items-center gap-3 text-sm text-white/80">
+				<input type="checkbox" id="follow-redirects" checked class="h-4 w-4 accent-cyan-500" />
+				Seguir redirecciones (máximo 5)
+			</label>
+		</form>
+		<p class="mt-4 max-w-prose text-sm text-white/80">
+			Enviamos la dirección a nuestro servidor, que pide la web y te devuelve solo sus cabeceras. No la guardamos. Analiza webs tuyas o públicas:
+			<a href="/uso-aceptable" class="text-cyan-400 underline underline-offset-2">uso aceptable</a> y
+			<a href="/privacidad" class="text-cyan-400 underline underline-offset-2">privacidad</a>.
+		</p>
+	</div>
+
+	<div id="pegar" role="tabpanel" aria-labelledby="tab-pegar" class="mt-6" hidden>
+		<label for="paste-input" class="field-label">Cabeceras de la respuesta</label>
+		<textarea
+			id="paste-input"
+			class="field textarea mt-2"
+			spellcheck="false"
+			autocomplete="off"
+			autocapitalize="off"
+			placeholder="HTTP/2 200&#10;strict-transport-security: max-age=31536000&#10;content-security-policy: default-src 'self'"
+			aria-describedby="paste-help paste-error"></textarea>
+		<p id="paste-help" class="mt-2 text-sm text-white/60">Ideal para webs internas o de preproducción: nada sale de tu navegador. Ocultamos los valores de las cookies.</p>
+		<p id="paste-error" class="error-text" aria-live="assertive"></p>
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<label class="inline-flex items-center gap-3 text-sm text-white/80">
+				<input type="checkbox" id="paste-https" checked class="h-4 w-4 accent-cyan-500" />
+				La web se sirve por HTTPS
+			</label>
+			<button type="button" id="paste-submit" class="action px-6 py-3 text-base">Analizar</button>
+		</div>
+		<details class="group mt-6 border-t border-white/10 pt-4">
+			<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/80 hover:text-cyan-400">
+				<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+				Cómo obtener las cabeceras
+			</summary>
+			<div class="mt-4 space-y-4">
+				{
+					commands.map((c, i) => (
+						<div>
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<p class="text-sm text-white/80"><span class="font-medium text-white">{c.name}</span> · {c.where}</p>
+								<button type="button" class="action-secondary px-2.5 py-1 text-xs" data-copy={`cmd-${i}`} aria-label={`Copiar el comando de ${c.name}`}>Copiar</button>
+							</div>
+							<pre id={`cmd-${i}`} class="raw-block">{c.command}</pre>
+						</div>
+					))
+				}
+				<div class="text-sm text-white/80">
+					<p class="font-medium text-white">Herramientas de desarrollo del navegador</p>
+					<p class="mt-1">Pulsa F12, abre la pestaña Red y recarga la página. Elige la primera petición y copia sus cabeceras de respuesta. En Chrome y Edge, marca antes «Sin procesar» («Raw»).</p>
+				</div>
+			</div>
+		</details>
+	</div>
+
+	<div class="form-footer mt-6">
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="text-sm text-white/60">Probar con un ejemplo:</span>
+			{
+				EXAMPLES.map((e) => (
+					<button type="button" class="action-secondary" data-example={e.id}>{e.label}</button>
+				))
+			}
+		</div>
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="share-link" class="action-secondary" disabled>Copiar enlace</button>
+			<button type="button" id="clear-all" class="action-secondary">Borrar todo</button>
+		</div>
+	</div>
+	<p class="mt-2 text-xs text-white/60">«Copiar enlace» pone la URL analizada en el enlace, detrás de #. Quien lo abra la verá, pero no se analizará sola.</p>
+</div>

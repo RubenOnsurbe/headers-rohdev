@@ -11,6 +11,8 @@ export default {
 				accent: 'rgb(236 72 153 / <alpha-value>)',
 			},
 			fontFamily: {
+				// Onest también en font-sans: dentro de tablas en mono, el texto de lectura vuelve a la fuente de marca.
+				sans: ['"Onest Variable"', 'system-ui', 'sans-serif'],
 				mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
 			},
 			backgroundImage: {

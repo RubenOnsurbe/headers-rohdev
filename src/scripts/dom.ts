@@ -1,13 +1,10 @@
 /**
  * Utilidades de interfaz compartidas por todas las herramientas.
  * Todo se pinta con textContent: nunca innerHTML.
- * Nada se envía, se guarda ni se registra en la consola.
+ * Nada se guarda ni se registra en la consola.
  */
 
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
-
-/** Formato español para números (puntos de millar). */
-export const formatNumber = (n: number | bigint) => n.toLocaleString('es-ES');
 
 /** Copia texto al portapapeles y da respuesta en el botón. */
 export async function copyWithFeedback(button: HTMLButtonElement, text: string): Promise<void> {
@@ -46,16 +43,6 @@ export function initCopyButtons(): void {
 	});
 }
 
-/** Pone el valor de un resultado y activa o desactiva su botón de copiar. */
-export function setValue(id: string, value: string | null): void {
-	const el = byId(id);
-	if (!el) return;
-	el.textContent = value ?? '—';
-	document.querySelectorAll<HTMLButtonElement>(`button[data-copy="${id}"]`).forEach((b) => {
-		b.disabled = value === null;
-	});
-}
-
 /** Muestra u oculta el error de un campo, con aria-invalid. */
 export function setFieldError(input: HTMLElement, errorEl: HTMLElement | null, message: string | null): void {
 	input.setAttribute('aria-invalid', message ? 'true' : 'false');
@@ -69,4 +56,16 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
 		window.clearTimeout(timer);
 		timer = window.setTimeout(() => fn(...args), ms);
 	};
+}
+
+/** Descarga un texto como archivo. Se genera en el navegador: nada sale a la red. */
+export function downloadText(filename: string, text: string, type = 'text/plain'): void {
+	const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = filename;
+	document.body.append(a);
+	a.click();
+	a.remove();
+	window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

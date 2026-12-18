@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Privacidad · Cabeceras de seguridad"
+	description="Al analizar una URL solo enviamos esa dirección a nuestro servidor, que no la guarda. Con «Pegar cabeceras» nada sale de tu navegador. Sin cookies ni analítica."
+>
+	<article class="mx-auto w-full max-w-[720px] px-4 py-16 md:px-6 md:py-24">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ cat privacidad.txt</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Privacidad</h1>
+		<p class="mt-4 text-white/80">Esta herramienta tiene dos modos, y cada uno trata tus datos de forma distinta.</p>
+
+		<h2 class="mt-12 text-xl font-bold">«Pegar cabeceras»: nada sale de tu navegador</h2>
+		<p class="mt-3 text-white/80">La lectura, la nota, el informe y la configuración se hacen en tu equipo. Funciona incluso sin conexión una vez cargada la página. Los valores de las cookies se ocultan al leer el texto.</p>
+
+		<h2 class="mt-10 text-xl font-bold">«URL pública»: enviamos solo la dirección</h2>
+		<p class="mt-3 text-white/80">
+			Un navegador no puede leer las cabeceras de otra web, así que tu navegador envía la dirección a nuestro servidor. Este pide la web, te devuelve sus cabeceras y los datos del certificado, y descarta todo. No reenviamos a esa web tu IP, tus cookies ni ningún dato tuyo: ve la visita de nuestro servidor. Los valores de las cookies se ocultan en el servidor, antes de responder.
+		</p>
+		<p class="mt-3 text-white/80">Si la dirección parece interna, no la enviamos. Y si la URL lleva datos privados, como un token, quítalos antes: no hacen falta para ver las cabeceras.</p>
+
+		<h2 class="mt-10 text-xl font-bold">Qué registramos nosotros</h2>
+		<p class="mt-3 text-white/80">Una línea por análisis con el resultado y el tiempo, sin la dirección analizada ni tu IP:</p>
+		<pre class="raw-block">resultado=OK tiempo=230ms</pre>
+		<p class="mt-3 text-white/80">Para limitar el número de análisis contamos las peticiones de cada IP en la memoria del servidor. No guardamos la IP, sino una huella cifrada con una clave temporal, que desaparece cuando el servidor se reinicia.</p>
+
+		<h2 class="mt-10 text-xl font-bold">Qué registra Vercel</h2>
+		<p class="mt-3 text-white/80">
+			La web está alojada en Vercel, que registra por su cuenta datos técnicos de cada petición, como tu IP, la fecha, la ruta visitada y el navegador. La dirección que analizas no aparece ahí: viaja en el cuerpo de la petición, no en la ruta. Según su documentación, los registros de ejecución se conservan 1 hora en el plan gratuito y 1 día en el plan Pro. Para el resto, consulta la
+			<a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline underline-offset-2">política de privacidad de Vercel</a>.
+		</p>
+		<p class="mt-3 text-sm text-white/60">Revisado el 18/12/2026.</p>
+
+		<h2 class="mt-10 text-xl font-bold">Enlaces e informes</h2>
+		<p class="mt-3 text-white/80">
+			La URL analizada solo se pone en un enlace si pulsas «Copiar enlace», y va detrás de <span class="font-mono">#</span>, una parte que el navegador nunca envía al servidor. Al abrirlo no se analiza nada hasta que pulsas «Analizar». El informe se genera en tu navegador y solo sale de él si lo copias o lo descargas.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Sin cookies, sin anuncios, sin seguimiento</h2>
+		<p class="mt-3 text-white/80">No hace falta cuenta. No usamos cookies, localStorage, sessionStorage ni IndexedDB, y no hay historial: al recargar, todo desaparece. Tampoco hay analítica, y la página no carga nada de terceros.</p>
+
+		<p class="mt-12 text-sm text-white/60"><a href="/" class="text-cyan-400 hover:underline">Volver al analizador</a></p>
+	</article>
+</Layout>

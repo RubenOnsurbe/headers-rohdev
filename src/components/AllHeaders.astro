@@ -1,0 +1,26 @@
+---
+// Pestaña Todas las cabeceras: tabla en el orden original con filtro. Copiada de mailheader-rohdev.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class={card}>
+	<div class="w-full max-w-sm">
+		<label for="headers-filter" class="field-label">Filtrar</label>
+		<input id="headers-filter" type="search" class="field mt-2 font-mono text-sm" placeholder="content-security, cache…" autocomplete="off" spellcheck="false" />
+	</div>
+	<p id="headers-count" class="signal mt-4" aria-live="polite">—</p>
+	<div class="table-wrap" tabindex="0" role="region" aria-label="Todas las cabeceras">
+		<table class="data-table">
+			<caption>Cabeceras en su orden original · cookies sin valor</caption>
+			<thead>
+				<tr>
+					<th scope="col">#</th>
+					<th scope="col">Cabecera</th>
+					<th scope="col">Valor</th>
+					<th scope="col">Copiar</th>
+				</tr>
+			</thead>
+			<tbody id="headers-body"></tbody>
+		</table>
+	</div>
+</div>
