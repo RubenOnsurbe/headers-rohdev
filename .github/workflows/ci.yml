@@ -1,0 +1,79 @@
+# Si algún paso falla, no se despliega.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos de Astro
+        run: npx astro check
+
+      # Los tests no salen a la red: DNS y peticiones simulados, o un servidor propio en 127.0.0.1.
+      - name: Tests unitarios
+        run: npm test
+
+      - name: Build
+        run: npx astro build
+
+      - name: Comprobar CSP (sin scripts, estilos ni atributos style en línea)
+        run: |
+          fail=0
+          for f in $(find dist -name '*.html'); do
+            if grep -q '<style' "$f" || grep -q ' style="' "$f" || grep -o '<script[^>]*>' "$f" | grep -vq 'src='; then
+              echo "Hay scripts o estilos en línea en $f"; fail=1
+            fi
+          done
+          exit $fail
+
+      # La única salida a la red del navegador es src/scripts/network.ts, y solo a nuestra función.
+      - name: Sin almacenamiento, registros ni red fuera de network.ts
+        run: |
+          if grep -rnE "XMLHttpRequest|sendBeacon|new WebSocket|localStorage\.|sessionStorage\.|indexedDB\.|document\.cookie|console\.(log|info|debug|warn)|\.innerHTML\s*=|insertAdjacentHTML|history\.(push|replace)State" src --include='*.ts' --include='*.astro' --exclude='*.test.ts'; then
+            echo "Prohibido: la página no puede guardar, registrar ni pintar HTML de lo que se analiza." && exit 1
+          fi
+          if grep -rnE "\bfetch\(" src --include='*.ts' --include='*.astro' --exclude='*.test.ts' | grep -v '^src/scripts/network.ts:'; then
+            echo "Prohibido: solo src/scripts/network.ts puede hacer peticiones de red." && exit 1
+          fi
+
+      - name: Una sola función, solo con módulos nativos y sin registrar datos
+        run: |
+          if [ "$(find api -maxdepth 1 -type f)" != "api/fetch-headers.ts" ]; then
+            echo "Todo archivo en api/ se despliega como función: lo demás va en api/_lib." && exit 1
+          fi
+          if grep -rnE "from '[^']+'" api --include='*.ts' --exclude='*.test.ts' | grep -vE "from '(node:|\.\.?/)"; then
+            echo "Prohibido: la función no puede tener dependencias de terceros." && exit 1
+          fi
+          if grep -rnE "console\." api --include='*.ts' --exclude='*.test.ts' | grep -vF 'console.log(`resultado=${outcome} tiempo=${Date.now() - start}ms`)'; then
+            echo "Prohibido: la función solo registra el resultado y el tiempo." && exit 1
+          fi
+          if grep -rnE "rejectUnauthorized: *false|NODE_TLS_REJECT_UNAUTHORIZED|insecureHTTPParser" api --include='*.ts'; then
+            echo "Prohibido: la validación de TLS no se desactiva." && exit 1
+          fi
+
+      # Los tipos de Node se instalan solo aquí, sin guardarlos en package.json.
+      - name: Comprobar tipos de la función
+        run: |
+          npm install --no-save --ignore-scripts @types/node@24
+          npx tsc -p tsconfig.api.json
+
+      # Lighthouse CI sin subir resultados a ningún servicio externo (ver lighthouserc.json).
+      - name: Lighthouse CI
+        run: npx -y @lhci/cli@0.14.0 autorun
